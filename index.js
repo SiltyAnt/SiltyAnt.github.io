@@ -7,7 +7,6 @@ function openBlank(fileName) {
   }
 
   const fileUrl = new URL(fileName, window.location.href).href;
-
   const doc = win.document;
   doc.open();
   doc.write(`
@@ -16,12 +15,20 @@ function openBlank(fileName) {
       <head>
         <title>Loading...</title>
         <style>
-          body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
-          iframe { border: none; width: 100%; height: 100%; }
+          body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; display: flex; flex-direction: column; }
+          #refresh-btn { flex: 0 0 auto; font-size: 1rem; padding: 0.75em 1.5em; }
+          iframe { border: none; width: 100%; flex: 1; }
         </style>
       </head>
       <body>
-        <iframe src="${fileUrl}"></iframe>
+        <button id="refresh-btn">Refresh</button>
+        <iframe src="${fileUrl}" id="src"></iframe>
+        <script>
+          const iframe = document.getElementById("src");
+          document.getElementById("refresh-btn").addEventListener("click", () => {
+            iframe.src = iframe.src;
+          });
+        <\/script>
       </body>
     </html>
   `);
