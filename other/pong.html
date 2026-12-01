@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Basic Pong HTML Game</title>
+  <title>Simple Pong</title>
   <meta charset="UTF-8">
   <style>
   html, body {
@@ -73,6 +73,8 @@ function collides(obj1, obj2) {
          obj1.y + obj1.height > obj2.y;
 }
 
+const constrain = (val, min, max) => Math.max(min, Math.min(val, max));
+
 // game loop
 function loop() {
   requestAnimationFrame(loop);
@@ -119,6 +121,7 @@ function loop() {
   // reset ball if it goes past paddle (but only if we haven't already done so)
   if ( (ball.x < 0 || ball.x > canvas.width) && !ball.resetting) {
     ball.resetting = true;
+    ball.dx = constrain(ball.dx, -6, 6)
 
     // give some time for the player to recover before launching the ball again
     setTimeout(() => {
@@ -130,14 +133,16 @@ function loop() {
 
   // check to see if ball collides with paddle. if they do change x velocity
   if (collides(ball, leftPaddle)) {
-    ball.dx *= -1;
+    ball.dx *= -1.2;
+    ball.dx = constrain(ball.dx, -25, 25);
 
     // move ball next to the paddle otherwise the collision will happen again
     // in the next frame
     ball.x = leftPaddle.x + leftPaddle.width;
   }
   else if (collides(ball, rightPaddle)) {
-    ball.dx *= -1;
+    ball.dx *= -1.2;
+    ball.dx = constrain(ball.dx, -25, 25);
 
     // move ball next to the paddle otherwise the collision will happen again
     // in the next frame
