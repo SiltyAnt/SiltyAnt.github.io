@@ -18,7 +18,9 @@
     <body>
         <h1 id="click-count">0 Clicks</h1>
         <button id="click-btn">Click</button>
-        <br><br><br><br><br><br><br><br><br>
+        <br><br><br><br>
+        <ol id="leaderboard-list"></ol>
+        <br><br><br><br>
         <button id="restart">Clear Data</button>
     </body>
 
@@ -33,5 +35,31 @@
             totalClicks = 0;
             label.textContent = `${totalClicks} Clicks`
         })
+
+        const WORKER_URL = "https://hidden-disk-9ebc.anthony-2192780.workers.dev/";
+
+        // Call this when the game loads or after submitting a score
+        async function loadLeaderboard() {
+        const response = await fetch(WORKER_URL);
+        const topScores = await response.json();
+        
+        // Example: Render into an HTML <ol id="leaderboard-list"></ol>
+        const list = document.getElementById("leaderboard-list");
+        list.innerHTML = topScores
+            .map(entry => `<li>${entry.name}: ${entry.score.toLocaleString()}</li>`)
+            .join("");
+        }
+
+        // Call this when the player clicks a "Submit Score" button
+        async function submitScore(playerName, currentClicks) {
+        await fetch(WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: playerName, score: currentClicks }),
+        });
+        
+        // Refresh the board immediately
+        loadLeaderboard();
+        }
     </script>
 </html>
