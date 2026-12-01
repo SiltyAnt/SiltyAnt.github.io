@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+    <header>
+        <meta charset="UTF-8">
+        <Title>Simple Clicker</Title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+        <style>
+            body {
+                align-items: center;
+                font-size: 18px;
+                text-align: center;
+                color: black;
+                background-color: white;
+            }
+        </style>
+    </header>
+    <body>
+        <h1 id="click-count">0 Clicks</h1>
+        <button id="click-btn">Click</button>
+        <br><br><br><br><br><br><br><br><br>
+        <button id="restart">Clear Data</button>
+    </body>
+
+    <script>
+        const label = document.getElementById("click-count")
+        let totalClicks = 0;
+        document.getElementById("click-btn").addEventListener("click", () => {
+            totalClicks += 1
+            label.textContent = `${totalClicks} Clicks`
+        })
+        document.getElementById("restart").addEventListener("click", () => {
+            totalClicks = 0;
+            label.textContent = `${totalClicks} Clicks`
+        })
+    </script>
+</html>
