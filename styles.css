@@ -3,7 +3,7 @@ body {
   flex-direction: column;
   align-items: center;
   font-family: Oswald, sans-serif;
-  line-height: 1.5;
+  line-height: 0.8;
 }
 
 button {
@@ -15,11 +15,18 @@ button {
   cursor: pointer;
 }
 
+#hidden {
+    background-color: #ffffff;
+    border-radius: 0px;
+    color: black;
+}
+
 #split-container {
   display: flex;
   gap: 20px;
   width: 100%;
   max-width: 1000px;
+  line-height: 1.1;
 }
 
 #left-side, #right-side {
