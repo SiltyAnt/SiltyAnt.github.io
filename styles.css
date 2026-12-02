@@ -38,3 +38,9 @@ button {
   color: lightgray;
   font-size: 8px;
 }
+
+#version-text {
+  color: lightgray;
+  font-size: 8px;
+  margin-top: 10px;
+}
