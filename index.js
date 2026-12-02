@@ -16,7 +16,7 @@ function openBlank(fileName) {
         <title>Loading...</title>
         <style>
           body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; display: flex; flex-direction: column; }
-          #refresh-btn { flex: 0 0 auto; font-size: 1rem; padding: 0.75em 1.5em; }
+          #refresh-btn { flex: 0 0 auto; font-size: 0.75rem; padding: 0.5em 1.5em; }
           iframe { border: none; width: 100%; flex: 1; }
         </style>
       </head>
