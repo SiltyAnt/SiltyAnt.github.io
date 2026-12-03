@@ -1,70 +1,131 @@
+
 <!DOCTYPE html>
 <html>
-    <header>
-        <meta charset="UTF-8">
-        <Title>Simple Clicker</Title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Clicker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <style>
-            body {
-                align-items: center;
-                font-size: 18px;
-                text-align: center;
-                color: black;
-                background-color: white;
-            }
-        </style>
-    </header>
-    <body>
-        <h1 id="click-count">0 Clicks</h1>
-        <button id="click-btn">Click</button>
-        <br><br><br><br>
-        <input type="text" id="plr-name" maxlength="20" placeholder="Player Name">
-        <button id="submitscore-btn">Submit</button>
-        <ol id="leaderboard-list"></ol>
-        <br><br><br><br>
-        <button id="restart">Clear Data</button>
-    </body>
+    <style>
+        body {
+            align-items: center;
+            font-size: 18px;
+            text-align: center;
+            color: black;
+            background-color: white;
+        }
 
-    <script>
-        const label = document.getElementById("click-count")
-        let totalClicks = 0;
-        document.getElementById("click-btn").addEventListener("click", () => {
-            totalClicks += 1
-            label.textContent = `${totalClicks} Clicks`
-        })
-        document.getElementById("restart").addEventListener("click", () => {
-            totalClicks = 0;
-            label.textContent = `${totalClicks} Clicks`
-        })
+        #leaderboard-list {
+            display: inline-block;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h1 id="click-count">0 Clicks</h1>
+    <button id="click-btn">Click</button>
+    <br><br><br>
+    <input
+        type="text"
+        id="plr-name"
+        maxlength="15"
+        placeholder="Player Name"
+    >
+    <button id="submitscore-btn">Submit</button>
+    <h2>Simple Clicker Leaderboard</h2>
+    <ol id="leaderboard-list"></ol>
+    <br><br><br>
+    <button id="restart">Clear Data</button>
+<script>
+    const WORKER_URL ="https://hidden-disk-9ebc.anthony-2192780.workers.dev/";
 
-        const WORKER_URL = "https://hidden-disk-9ebc.anthony-2192780.workers.dev/";
+    const label = document.getElementById("click-count");
+    const plrName = document.getElementById("plr-name");
+    const leaderboardList =
+        document.getElementById("leaderboard-list");
 
-        async function loadLeaderboard() {
+    let totalClicks = 0;
+
+    document.getElementById("click-btn").addEventListener("click", () => {
+        totalClicks++;
+        label.textContent = `${totalClicks} Clicks`;
+    });
+
+    document.getElementById("restart").addEventListener("click", () => {
+        totalClicks = 0;
+        label.textContent = "0 Clicks";
+    });
+
+    async function loadLeaderboard() {
+        try {
             const response = await fetch(WORKER_URL);
-            const topScores = await response.json();
-        
-            const list = document.getElementById("leaderboard-list");
-            list.innerHTML = topScores
-                .map(entry => `<li>${entry.name}: ${entry.score.toLocaleString()}</li>`)
-                .join("");
-        }
 
-        
-        async function submitScore(playerName, currentClicks) {
-            await fetch(WORKER_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: playerName, score: currentClicks }),
+            if (!response.ok) {
+                throw new Error("Failed to load leaderboard");
+            }
+
+            const data = await response.json();
+
+            const topScores = data.oneGame || [];
+
+            leaderboardList.innerHTML = "";
+
+            topScores.forEach(entry => {
+                const li = document.createElement("li");
+
+                li.textContent =
+                    `${entry.name}: ${Number(entry.score).toLocaleString()}`;
+                    
+                leaderboardList.appendChild(li);
             });
-        
-            loadLeaderboard();
-        }
-        loadLeaderboard();
 
-        const plrName = document.getElementById("plr-name")
-        document.getElementById("submitscore-btn").addEventListener("click", () => {
-            submitScore(plrName, totalClicks)
-        })
-    </script>
+        } catch (error) {
+            console.error("Leaderboard error:", error);
+            leaderboardList.textContent =
+                "Unable to load leaderboard.";
+        }
+    }
+
+    async function submitScore(playerName, currentClicks) {
+        try {
+            const response = await fetch(WORKER_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    gameType: "oneGame",
+                    name: playerName,
+                    score: currentClicks
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(await response.text());
+            }
+
+            await loadLeaderboard();
+
+            alert("Score submitted!");
+            
+        } catch (error) {
+            console.error("Submission error:", error);
+            alert("Unable to submit score.");
+        }
+    }
+
+    // Submit button
+    document.getElementById("submitscore-btn").addEventListener("click", () => {
+            const playerName = plrName.value.trim();
+
+            if (!playerName) {
+                alert("Please enter a player name.");
+                return;
+            }
+            
+            submitScore(playerName, totalClicks);
+        });
+    loadLeaderboard();
+</script>
+</body>
 </html>

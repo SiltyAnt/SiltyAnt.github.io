@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Life Gamble</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <style>
+        body {
+            align-items: center;
+            font-size: 18px;
+            text-align: center;
+            color: black;
+            background-color: white;
+        }
+
+        #death-chance {
+            font-size: 16px;
+        }
+
+        #explain {
+            font-size: 13px;
+            color: darkgrey;
+        }
+
+        #leaderboard-list {
+            display: inline-block;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+    <h2 id="clicks">0 Clicks</h2>
+    <h2 id="death-chance">0% Chance to lose</h2>
+
+    <button id="btn">Risk it!</button>
+
+    <br><br>
+
+    <input type="text" id="plr-name" maxlength="15" placeholder="Player Name">
+    <button id="submit">Submit score</button>
+
+    <h2>Chance Game Leaderboard</h2>
+    <ol id="leaderboard-list"></ol>
+
+    <p id="explain">This game you have to risk it!</p>
+    <p id="explain">Every click gives you a greater chance to lose, so submit your score before you do!</p>
+    <p id="explain">Submitting your score will cause you to go back to 0 clicks!</p>
+</body>
+
+<script>
+    const WORKER_URL = "https://hidden-disk-9ebc.anthony-2192780.workers.dev/";
+
+    let t_clicks = 0;
+    let d_chance = 0;
+
+    const click_label = document.getElementById("clicks");
+    const death_label = document.getElementById("death-chance");
+    const username = document.getElementById("plr-name");
+    const leaderboardList = document.getElementById("leaderboard-list");
+
+    const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+    function updateDisplay() {
+        click_label.textContent = `${t_clicks} Clicks`;
+        death_label.textContent = `${(d_chance * 100).toFixed(2)}% Chance to lose`;
+    }
+
+    function resetGame() {
+        t_clicks = 0;
+        d_chance = 0;
+        updateDisplay();
+    }
+
+    document.getElementById("btn").addEventListener("click", () => {
+        t_clicks += 1;
+
+        d_chance = clamp(
+            (t_clicks ** 2 * 0.0004) + (Math.random() * 0.02),
+            0.0,
+            0.95
+        );
+
+        updateDisplay();
+
+        const rand = Math.random();
+
+        if (rand < d_chance) {
+            alert(`You lost! Your final score was ${t_clicks} clicks.`);
+            resetGame();
+        }
+    });
+
+    async function loadLeaderboard() {
+        try {
+            const response = await fetch(WORKER_URL);
+
+            if (!response.ok) {
+                throw new Error("Failed to load leaderboard");
+            }
+
+            const data = await response.json();
+            const topScores = data.chanceGame || [];
+
+            leaderboardList.innerHTML = "";
+
+            topScores.forEach(entry => {
+                const li = document.createElement("li");
+                li.textContent = `${entry.name}: ${Number(entry.score).toLocaleString()}`;
+                leaderboardList.appendChild(li);
+            });
+
+        } catch (error) {
+            console.error("Leaderboard error:", error);
+            leaderboardList.textContent = "Unable to load leaderboard.";
+        }
+    }
+
+    async function submitScore(playerName, currentClicks) {
+        try {
+            const response = await fetch(WORKER_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    gameType: "chanceGame",
+                    name: playerName,
+                    score: currentClicks
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(await response.text());
+            }
+
+            await loadLeaderboard();
+
+            resetGame();
+
+            alert("Score submitted!");
+
+        } catch (error) {
+            console.error("Submission error:", error);
+            alert("Unable to submit score.");
+        }
+    }
+
+    document.getElementById("submit").addEventListener("click", () => {
+        const playerName = username.value.trim();
+
+        if (!playerName) {
+            alert("Please enter a player name.");
+            return;
+        }
+
+        if (t_clicks <= 0) {
+            alert("You need at least 1 click to submit a score.");
+            return;
+        }
+
+        submitScore(playerName, t_clicks);
+    });
+
+    updateDisplay();
+    loadLeaderboard();
+</script>
+</html>
