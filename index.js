@@ -6,7 +6,9 @@ function openBlank(fileName) {
     return;
   }
 
-  const fileUrl = new URL(fileName, window.location.href).href;
+  const resolvedPath = fileName.replace(/\$\{d\}/g, 'https://assets.shuttlemath.com');
+  const fileUrl = new URL(resolvedPath, window.location.href).href;
+
   const doc = win.document;
   doc.open();
   doc.write(`
