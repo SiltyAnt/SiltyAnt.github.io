@@ -1,3 +1,48 @@
+// startup
+
+function loadGames(games, containerId) {
+    const container = document.getElementById(containerId);
+
+    games.forEach(game => {
+        const item = document.createElement("a");
+        item.className = "game";
+        item.href = "#";
+        item.addEventListener("click", (event) => {
+            event.preventDefault();
+            openBlank(game.link);
+        });
+
+        if (game.icon) {
+            const icon = document.createElement("img");
+            icon.src = game.icon;
+            icon.alt = "";
+            icon.className = "game-icon";
+            item.appendChild(icon);
+        }
+
+        const info = document.createElement("div");
+        info.className = "game-info";
+
+        const name = document.createElement("b");
+        name.textContent = game.name;
+        info.appendChild(name);
+
+        if (game.category) {
+            const category = document.createElement("small");
+            category.textContent = game.category;
+            info.appendChild(category);
+        }
+
+        item.appendChild(info);
+        container.appendChild(item);
+    });
+}
+
+loadGames(window.gamesList.other, "other-games");
+loadGames(window.gamesList.made, "my-games");
+
+
+// button clicking
 function openBlank(fileName) {
   const win = window.open('about:blank', '_blank');
 
