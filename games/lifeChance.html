@@ -37,7 +37,9 @@
 
     <button id="btn">Risk it!</button>
 
-    <br><br>
+    <br>
+    <input type="checkbox" id="popupsToggle" name="Toggle Popups" value="yes" checked>
+    <br>
 
     <input type="text" id="plr-name" maxlength="15" placeholder="Player Name">
     <button id="submit">Submit score</button>
@@ -55,6 +57,7 @@
 
     let t_clicks = 0;
     let d_chance = 0;
+    let popups_enabled = true;
 
     const click_label = document.getElementById("clicks");
     const death_label = document.getElementById("death-chance");
@@ -74,6 +77,10 @@
         updateDisplay();
     }
 
+    document.getElementById("popupsToggle").addEventListener("change", (toggled) => {
+        popups_enabled = event.target.checked;
+    })
+    
     document.getElementById("btn").addEventListener("click", () => {
         t_clicks += 1;
 
@@ -88,7 +95,9 @@
         const rand = Math.random();
 
         if (rand < d_chance) {
-            alert(`You lost! Your final score was ${t_clicks} clicks.`);
+            if (popups_enabled) {
+                alert(`You lost! Your final score was ${t_clicks} clicks.`);
+            }
             resetGame();
         }
     });
